@@ -1,0 +1,90 @@
+{
+  "seed": 20260717,
+  "claim_1": {
+    "population_reference": "analytic (no Monte Carlo proxy)",
+    "distributions": [
+      "hypercube",
+      "hypersphere"
+    ],
+    "dimensions": [
+      2,
+      8,
+      32
+    ],
+    "cases": [
+      {
+        "distribution": "hypercube",
+        "dimension": 2,
+        "query_radius": 1.5,
+        "query_count": 137,
+        "slope": -0.4591455227540191
+      },
+      {
+        "distribution": "hypercube",
+        "dimension": 8,
+        "query_radius": 1.5,
+        "query_count": 161,
+        "slope": -0.485372733643262
+      },
+      {
+        "distribution": "hypercube",
+        "dimension": 32,
+        "query_radius": 1.5,
+        "query_count": 257,
+        "slope": -0.4953476973450864
+      },
+      {
+        "distribution": "hypersphere",
+        "dimension": 2,
+        "query_radius": 1.5,
+        "query_count": 137,
+        "slope": -0.506451224991315
+      },
+      {
+        "distribution": "hypersphere",
+        "dimension": 8,
+        "query_radius": 1.5,
+        "query_count": 161,
+        "slope": -0.500205989655538
+      },
+      {
+        "distribution": "hypersphere",
+        "dimension": 32,
+        "query_radius": 1.5,
+        "query_count": 257,
+        "slope": -0.5038796952386156
+      }
+    ],
+    "median_slope": -0.49777684350031215,
+    "slope_range": [
+      -0.506451224991315,
+      -0.4591455227540191
+    ],
+    "all_cases_near_minus_half": true
+  },
+  "claim_2": {
+    "proposition": "5.5 exact Gaussian hardmax asymptotics",
+    "max_n": 16777216,
+    "trials_per_n": 200000,
+    "gaussian_mean_abs_loglog_slope": -0.5240830737226817,
+    "gaussian_mean_abs_loglog_slope_full_range": -0.7620742072905446,
+    "gaussian_theory_mean_abs_slope": -0.5,
+    "gaussian_mean_square_loglog_slope": -1.0180747123770248,
+    "gaussian_mean_square_loglog_slope_full_range": -1.4890725190329506,
+    "gaussian_theory_mean_square_slope": -1.0,
+    "tail_mean_abs_ratio_to_exact_constant": 1.0289525731388436,
+    "tail_mean_square_ratio_to_exact_constant": 1.0360887535329624,
+    "compact_uniform_control_executed": true,
+    "compact_uniform_polynomial_n_slope": -0.5007089982383021,
+    "compact_uniform_expected_polynomial_slope": -0.5,
+    "softmax_to_hardmax_beta_range": [
+      1,
+      200
+    ],
+    "softmax_to_hardmax_error_reduction": 27.743471400129856,
+    "claim_pass": true
+  },
+  "claim_1_pass": true,
+  "claim_2_pass": true,
+  "runtime_seconds": 10.464452809188515
+}
