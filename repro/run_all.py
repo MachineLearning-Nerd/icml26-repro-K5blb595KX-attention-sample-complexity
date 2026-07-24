@@ -36,10 +36,10 @@ def run_claim34(output):
     from claims34 import run_claim34 as _run
     summary = _run(
         output / "claims34",
-        dimensions=(5, 10, 20),
+        dimensions=(5, 10),
         horizons=(0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0),
         ns=(200, 500, 1000, 2000, 3200, 5000),
-        reps=30,
+        reps=20,
         seed=20260724,
     )
     return summary

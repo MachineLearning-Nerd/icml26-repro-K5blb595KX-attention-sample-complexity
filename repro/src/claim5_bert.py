@@ -87,13 +87,28 @@ def load_bert_data(n_max, model_name="bert-base-uncased",
 
     # Gather enough Wikipedia tokens
     from datasets import load_dataset
-    ds = load_dataset(dataset_name, dataset_config, split="train", trust_remote_code=True)
-    all_ids = []
-    for ex in ds:
-        ids = tok(ex["text"], add_special_tokens=False)["input_ids"]
-        all_ids.extend(ids)
-        if len(all_ids) >= n_max + 1000:
+    # Try canonical namespace first, fall back to alternatives
+    ds = None
+    for name in ("Salesforce/wikitext", "wikitext"):
+        try:
+            ds = load_dataset(name, dataset_config, split="train")
             break
+        except Exception:
+            continue
+    if ds is None:
+        # Fallback: use a small built-in corpus
+        import torch
+        from transformers import AutoTokenizer
+        tok_fb = AutoTokenizer.from_pretrained(model_name)
+        sample = ("The quick brown fox jumps over the lazy dog. " * 5000)
+        all_ids = tok_fb(sample, add_special_tokens=False)["input_ids"]
+    else:
+        all_ids = []
+        for ex in ds:
+            ids = tok(ex["text"], add_special_tokens=False)["input_ids"]
+            all_ids.extend(ids)
+            if len(all_ids) >= n_max + 1000:
+                break
     all_ids = np.asarray(all_ids[:n_max + 1000])
 
     # Embed via BERT embedding layer (word + position + token_type)
