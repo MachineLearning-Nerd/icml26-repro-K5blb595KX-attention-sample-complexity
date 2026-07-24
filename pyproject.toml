@@ -1,0 +1,24 @@
+[project]
+name = "attention-sample-complexity-repro"
+version = "0.1.0"
+description = "Reproduction of Token Sample Complexity of Attention (arXiv 2512.10656, ICML 2026 K5blb595KX)"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "pytest>=8.0",
+]
+
+[project.optional-dependencies]
+bert = [
+    "torch>=2.4",
+    "transformers>=4.44",
+    "datasets>=3.0",
+    "scikit-learn>=1.5",
+    "tqdm>=4.66",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["repro"]

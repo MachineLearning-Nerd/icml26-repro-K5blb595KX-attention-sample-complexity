@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .trackio/
 .env
+.openresearch/artifacts/
+outputs/smoke/
+outputs/claim34_test*/
