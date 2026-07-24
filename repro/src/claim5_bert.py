@@ -117,10 +117,17 @@ def load_bert_data(n_max, model_name="bert-base-uncased",
     n_heads = model.config.num_attention_heads    # 12
     d_head = d_model // n_heads                   # 64
 
-    # Use embedding lookup (fast, no full forward pass needed)
+    # Use embedding lookup (fast, no full forward pass needed).
+    # BERT positional embeddings max at 512 tokens — chunk the lookup.
+    chunk_size = 512
     with torch.no_grad():
-        ids_t = torch.tensor(all_ids[:n_max], dtype=torch.long).unsqueeze(0)
-        emb = model.embeddings(input_ids=ids_t).squeeze(0).numpy()  # (n_max, 768)
+        embs = []
+        for i in range(0, n_max, chunk_size):
+            chunk = all_ids[i:i + chunk_size]
+            ids_t = torch.tensor(chunk, dtype=torch.long).unsqueeze(0)
+            emb_chunk = model.embeddings(input_ids=ids_t).squeeze(0).numpy()
+            embs.append(emb_chunk)
+        emb = np.concatenate(embs, axis=0)[:n_max]  # (n_max, 768)
 
     return emb, model, n_layers, n_heads, d_head
 
