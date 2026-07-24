@@ -1,3 +1,10 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["repro", "repro.src"]
+
 [project]
 name = "attention-sample-complexity-repro"
 version = "0.1.0"
