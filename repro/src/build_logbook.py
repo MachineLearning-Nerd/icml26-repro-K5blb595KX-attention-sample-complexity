@@ -35,7 +35,7 @@ md("Overview", "Paper & verdicts",
    "attention map's finite-sample convergence RATES numerically on synthetic tokens.\n\n"
    f"**Both claims verified** (4/4 fail-closed tests pass; {s['runtime_seconds']:.1f} s CPU, deterministic seed 0).\n\n"
    "| Claim | Verdict |\n|---|---|\n"
-   "| C1: uniform rate ~C(R)/√n for compactly-supported tokens (Thm 3.4) | **verified** |\n"
+   "| C1: uniform rate ~C(R)/√n for compactly-supported tokens (Thm 4.2) | **verified** |\n"
    "| C2: logarithmic rate in the hardmax regime (β→∞, Sec. 5) | **verified** (sub-Gaussian tokens) |")
 
 md("Claim 1 — uniform 1/√n rate", "C1 evidence",

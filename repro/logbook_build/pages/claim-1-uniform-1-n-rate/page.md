@@ -21,8 +21,8 @@ All six slopes lie in **[-0.5065, -0.4591]**, median **-0.4978** — directly ma
 | hypersphere | 8 | -0.5002 |
 | hypersphere | 32 | -0.5039 |
 
-[Raw CSV](https://github.com/MachineLearning-Nerd/icml26-repro-K5blb595KX-attention-sample-complexity/blob/orx/fix-bert-chunked-embeddings/outputs/full/claim1_multidimensional_exact.csv) ·
-[Source](https://github.com/MachineLearning-Nerd/icml26-repro-K5blb595KX-attention-sample-complexity/blob/orx/fix-bert-chunked-embeddings/repro/src/reproduce_full.py).
+[Raw CSV](https://github.com/MachineLearning-Nerd/icml26-token-sample-complexity/blob/main/outputs/full/claim1_multidimensional_exact.csv) ·
+[Source](https://github.com/MachineLearning-Nerd/icml26-token-sample-complexity/blob/main/repro/src/reproduce_full.py).
 Rerun in cumulative regression suite (run `3fdc6a96`, all pass).
 
 

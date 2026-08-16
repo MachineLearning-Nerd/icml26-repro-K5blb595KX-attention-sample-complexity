@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prototype: measure transformed-distribution convergence rate vs ARC Psi.
+"""Historical prototype for transformed-distribution convergence.
 
-Claims 3 (Thm 4.4) and 4 (Cor 4.5): for sub-Gaussian tokens the transformed
+Claims 3 (Theorem 5.3) and 4 (Corollary D.4): for sub-Gaussian tokens the transformed
 distribution F(mu) = (Gamma_mu)_# mu converges at rate n^{-beta} with
-beta = 1/(2(1+c*Psi)), where Psi = ||Sigma||_2 * H^2, H = ||Sigma^{1/2} A||_2.
+beta = 1/(2(1+32*H^2)), where H = ||Sigma^{1/2} A Sigma^{1/2}||_2.
 """
 import time
 import numpy as np
@@ -52,21 +52,19 @@ def population_reference(Sigma, A):
 
 
 def compute_arc(Sigma, A):
-    """Spectral reach, attention horizon H, ARC Psi."""
-    from numpy.linalg import svd
+    """Return ||Sigma||, paper horizon H, and H^2."""
     spectral_reach = np.linalg.norm(Sigma, 2)        # lambda_max(Sigma)
-    Sigma_half = np.linalg.cholesky(Sigma)           # Sigma^{1/2}
-    H = norm(Sigma_half @ A, 2)                       # ||Sigma^{1/2} A||_2
-    Psi = spectral_reach * H ** 2
-    return spectral_reach, H, Psi
+    factor = np.linalg.cholesky(Sigma + 1e-10 * np.eye(Sigma.shape[0]))
+    H = norm(factor.T @ A @ factor, 2)                # ||Sigma^{1/2} A Sigma^{1/2}||_2
+    return spectral_reach, H, H ** 2
 
 
-def beta_gaussian(Psi):
-    return 1.0 / (2.0 * (1.0 + Psi))
+def beta_gaussian(horizon_squared):
+    return 1.0 / (2.0 * (1.0 + horizon_squared))
 
 
-def beta_subgaussian(Psi):
-    return 1.0 / (2.0 * (1.0 + 32.0 * Psi))
+def beta_subgaussian(horizon_squared):
+    return 1.0 / (2.0 * (1.0 + 32.0 * horizon_squared))
 
 
 def run_single(d=10, sigma=1.0, a=1.0, ns=None, reps=20, seed=0):
@@ -76,7 +74,7 @@ def run_single(d=10, sigma=1.0, a=1.0, ns=None, reps=20, seed=0):
     rng = np.random.default_rng(seed)
     Sigma = sigma ** 2 * np.eye(d)
     A = a * np.eye(d)
-    sr, H, Psi = compute_arc(Sigma, A)
+    sr, H, horizon_squared = compute_arc(Sigma, A)
     m_pop, C_pop = population_reference(Sigma, A)
     rows = []
     for n in ns:
@@ -93,14 +91,14 @@ def run_single(d=10, sigma=1.0, a=1.0, ns=None, reps=20, seed=0):
             "cov_err": np.mean(cov_errs),
             "cov_err_std": np.std(cov_errs, ddof=1),
         })
-    return rows, (sr, H, Psi)
+    return rows, (sr, H, horizon_squared)
 
 
 if __name__ == "__main__":
     t0 = time.perf_counter()
     # Quick test: d=10, sigma=1, sweep horizon
     for a in [0.1, 0.5, 1.0, 2.0]:
-        rows, (sr, H, Psi) = run_single(d=10, sigma=1.0, a=a,
+        rows, (sr, H, horizon_squared) = run_single(d=10, sigma=1.0, a=a,
                                         ns=[100, 200, 400, 800, 1600],
                                         reps=10, seed=42)
         ns = np.array([r["n"] for r in rows], float)
@@ -108,8 +106,8 @@ if __name__ == "__main__":
         ce = np.array([r["cov_err"] for r in rows])
         b_mean = np.polyfit(np.log(ns), np.log(me + 1e-30), 1)[0]
         b_cov = np.polyfit(np.log(ns), np.log(ce + 1e-30), 1)[0]
-        bg = beta_gaussian(Psi)
-        print(f"a={a:.1f}  Psi={Psi:.4f}  H^2={H**2:.4f}  "
+        bg = beta_gaussian(horizon_squared)
+        print(f"a={a:.1f}  H^2={horizon_squared:.4f}  "
               f"beta_mean={b_mean:+.3f}  beta_cov={b_cov:+.3f}  "
-              f"theory_gauss={bg:.4f}  theory_subg={beta_subgaussian(Psi):.4f}")
+              f"theory_gauss={bg:.4f}  theory_subg={beta_subgaussian(horizon_squared):.4f}")
     print(f"\nElapsed: {time.perf_counter()-t0:.1f}s")

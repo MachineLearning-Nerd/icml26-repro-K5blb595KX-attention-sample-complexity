@@ -1,20 +1,21 @@
-# Claim 5 — Section 6: BERT on Wikipedia
+# Claim 5 — real-token BERT check
 
 ---
 <!-- trackio-cell
-{"type": "markdown", "id": "cell_claim-5-bert-wikipedia_0000", "created_at": "2026-07-25T10:00:00+00:00", "title": "BERT-base on Wikipedia: sub-parametric β < 1/2", "pinned": true, "pinned_at": "2026-07-25T10:00:00+00:00"}
+{"type": "markdown", "id": "cell_claim-5-bert-wikipedia_0000", "created_at": "2026-07-25T10:00:00+00:00", "title": "Historical BERT check: rerun required", "pinned": true, "pinned_at": "2026-07-25T10:00:00+00:00"}
 -->
 
-**VERIFIED.** BERT-base-uncased embeddings of 50K Wikipedia tokens (WikiText-2),
+**BLOCKED — RERUN REQUIRED.** The historical run used BERT-base-uncased embeddings of 50K Wikipedia tokens (WikiText-2),
 with real attention matrices extracted from layers {0, 3, 6, 9, 11} (head 0).
 Attention matrix A rescaled by {0.5, 1.0, 2.0} to vary horizon.
 
 **Result: 14/15 configurations show β < 0.48; ALL 15 show β < 0.5.**
 
-Spectral reach ‖Σ‖₂ = **19.29** (BERT embeddings have high variance).
-Native ARC Ψ ∈ [1.7, 10.2] — already deep in the sub-parametric regime.
+The historical report listed spectral reach ‖Σ‖₂ = **19.29** and legacy horizon
+values in the sub-parametric regime. Those values were produced before the
+paper-correct covariance-geometry calculation and are not current evidence.
 
-| Layer | h_scale | Ψ | β | β<0.5? |
+| Layer | h_scale | legacy Ψ | β | β<0.5? |
 |---|---|---|---|---|
 | 0 | 0.5 | 0.88 | 0.471 | ✓ |
 | 0 | 1.0 | 3.51 | 0.433 | ✓ |
@@ -26,11 +27,12 @@ Native ARC Ψ ∈ [1.7, 10.2] — already deep in the sub-parametric regime.
 | 9 | 2.0 | 9.01 | 0.483 | ✓ |
 | 11 | 2.0 | 6.81 | 0.461 | ✓ |
 
-*(Selected rows; full data in CSV.)*
+*(Selected legacy rows; the full raw CSV is not committed.)*
 
-[Source](https://github.com/MachineLearning-Nerd/icml26-repro-K5blb595KX-attention-sample-complexity/blob/orx/fix-bert-chunked-embeddings/repro/src/claim5_bert.py).
+[Source](https://github.com/MachineLearning-Nerd/icml26-token-sample-complexity/blob/main/repro/src/claim5_bert.py).
 
-**Downscaling note**: paper uses 1M/20M tokens; this reproduction uses 50K from
-WikiText-2 with n up to 4000. Qualitative result (β < 1/2) is robust.
+**Downscaling note**: the paper's primary real-data protocol is larger and
+BigBird-based; this reproduction uses 50K from WikiText-2 with n up to 4000.
+Raw output is absent and the horizon calculation was corrected after the run.
 
 

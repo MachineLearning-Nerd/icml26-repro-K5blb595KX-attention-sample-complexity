@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Token Sample Complexity of Attention",
+    "arxiv": "2512.10656v3",
+    "openreview": "K5blb595KX"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "status": "VERIFIED_PERSISTED",
+      "producer": "repro/src/reproduce_full.py::claim1",
+      "evidence": [
+        "outputs/full/full_summary.json",
+        "outputs/full/claim1_multidimensional_exact.csv",
+        "outputs/full/full_claim_evidence.png"
+      ]
+    },
+    {
+      "id": "C2",
+      "status": "VERIFIED_PERSISTED",
+      "producer": "repro/src/reproduce_full.py::claim2",
+      "evidence": [
+        "outputs/full/full_summary.json",
+        "outputs/full/claim2_gaussian_hardmax_exact.csv",
+        "outputs/full/claim2_compact_control_executed.csv",
+        "outputs/full/claim2_softmax_to_hardmax.csv"
+      ]
+    },
+    {
+      "id": "C3",
+      "status": "REPORTED_UNSEALED",
+      "producer": "repro/src/claims34.py::run_claim34",
+      "evidence": [
+        "reports/token-sample-complexity/images/beta_vs_horizon.png",
+        "reports/token-sample-complexity/report.md"
+      ],
+      "missing_raw_outputs": [
+        "outputs/claim34/claim34_summary.json",
+        "outputs/claim34/claim34_beta_vs_horizon.csv",
+        "outputs/claim34/claim34_convergence_detail.csv"
+      ]
+    },
+    {
+      "id": "C4",
+      "status": "REPORTED_UNSEALED",
+      "producer": "repro/src/claims34.py::run_claim34",
+      "evidence": [
+        "reports/token-sample-complexity/images/poly_vs_exp.png",
+        "reports/token-sample-complexity/report.md"
+      ],
+      "missing_raw_outputs": [
+        "outputs/claim34/claim34_summary.json",
+        "outputs/claim34/claim34_beta_vs_horizon.csv"
+      ]
+    },
+    {
+      "id": "C5",
+      "status": "BLOCKED_RERUN_REQUIRED",
+      "producer": "repro/src/claim5_bert.py::run_claim5",
+      "evidence": [
+        "reports/token-sample-complexity/images/bert_convergence.png",
+        "reports/token-sample-complexity/report.md"
+      ],
+      "missing_raw_outputs": [
+        "outputs/claim5/claim5_summary.json",
+        "outputs/claim5/claim5_bert_beta.csv",
+        "outputs/claim5/claim5_bert_detail.csv"
+      ],
+      "rerun_reason": "The historical BERT run predates the corrected paper horizon convention and used a downscaled protocol."
+    }
+  ]
+}

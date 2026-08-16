@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Master orchestrator: run all claim experiments and produce EVAL.md.
 
-Claims 1-2 (Theorem 3.4, Proposition 5.1): uniform / hardmax convergence.
-Claims 3-4 (Theorem 4.4, Corollary 4.5): transformed-distribution convergence.
-Claim 5 (Section 6): BERT/Wikipedia sub-parametric convergence.
+Claims 1-2 (Theorem 4.2, Proposition 5.5 in arXiv v3): uniform / hardmax convergence.
+Claims 3-4 (Theorem 5.3, Corollary D.4 in arXiv v3): transformed-distribution convergence.
+Claim 5 (Section 6.2 / Appendix D.8.6): real-token convergence.
 
 Each claim module writes its own CSV/JSON.  This script aggregates results
 into EVAL.md and exits nonzero if any claim fails.
@@ -31,7 +31,7 @@ def run_claim12(output):
 
 
 def run_claim34(output):
-    """Claims 3-4: transformed-distribution convergence vs ARC Psi."""
+    """Claims 3-4: transformed-distribution convergence vs attention horizon."""
     sys.path.insert(0, str(REPO / "repro" / "src"))
     from claims34 import run_claim34 as _run
     summary = _run(
@@ -46,7 +46,7 @@ def run_claim34(output):
 
 
 def run_claim5(output):
-    """Claim 5: BERT/Wikipedia sub-parametric convergence."""
+    """Claim 5: BERT/Wikipedia real-token convergence."""
     try:
         import torch  # noqa: F401
         from transformers import AutoModel  # noqa: F401
@@ -83,42 +83,42 @@ def write_eval(output, c12, c34, c5, runtime):
     c1_ok = c12.get("claim_1_pass", False)
     c1 = c12.get("claim_1", {})
     lines.append(
-        f"| 1 | Theorem 3.4: uniform C(R)/√n | "
+        f"| 1 | Theorem 4.2: uniform C(R)/√n | "
         f"{'VERIFIED' if c1_ok else 'FAILED'} | "
         f"median slope {c1.get('median_slope', '?'):.4f} |")
     # Claim 2
     c2_ok = c12.get("claim_2_pass", False)
     c2 = c12.get("claim_2", {})
     lines.append(
-        f"| 2 | Prop 5.1: logarithmic hardmax | "
+        f"| 2 | Prop 5.5: logarithmic hardmax | "
         f"{'VERIFIED' if c2_ok else 'FAILED'} | "
         f"E|f| slope {c2.get('gaussian_mean_abs_loglog_slope', '?'):.4f} "
         f"(theory -0.5) |")
     # Claim 3
     c3_ok = c34.get("claim3_pass", False)
     lines.append(
-        f"| 3 | Theorem 4.4: n^{{-1/(2(1+32Ψ))}} | "
-        f"{'VERIFIED' if c3_ok else 'FAILED'} | "
+        f"| 3 | Theorem 5.3: n^{{-1/(2(1+32H²))}} | "
+        f"{'PASS — report-only' if c3_ok else 'FAILED'} | "
         f"sub-parametric={c34.get('sub_parametric')}, "
         f"monotone={c34.get('monotone_decrease')}, "
         f"bound_respected={c34.get('bound_respected')} |")
     # Claim 4
     c4_ok = c34.get("claim4_pass", False)
     lines.append(
-        f"| 4 | Corollary 4.5: mean, poly(Ψ) | "
-        f"{'VERIFIED' if c4_ok else 'FAILED'} | "
+        f"| 4 | Corollary D.4: mean, poly(H²) | "
+        f"{'PASS — report-only' if c4_ok else 'FAILED'} | "
         f"poly R²={c34.get('poly_fit_r2', 0):.3f} vs "
         f"exp R²={c34.get('exp_fit_r2', 0):.3f}, "
         f"parametric_limit={c34.get('parametric_limit_beta', 0):.3f} |")
     # Claim 5
     if c5.get("status") == "skipped":
         lines.append(
-            f"| 5 | Section 6: BERT β<1/2 | SKIPPED | {c5.get('reason', '')} |")
+            f"| 5 | Section 6.2 / Appendix D.8.6: real-token rate | SKIPPED | {c5.get('reason', '')} |")
     else:
         c5_ok = c5.get("claim5_pass", False)
         lines.append(
-            f"| 5 | Section 6: BERT β<1/2 | "
-            f"{'VERIFIED' if c5_ok else 'FAILED'} | "
+            f"| 5 | Section 6.2 / Appendix D.8.6: real-token rate | "
+            f"{'PASS — rerun candidate' if c5_ok else 'FAILED'} | "
             f"{c5.get('n_sub_parametric', 0)}/{c5.get('n_total', 0)} configs "
             f"sub-parametric |")
 

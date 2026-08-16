@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
-"""Claims 3 (Theorem 4.4) and 4 (Corollary 4.5): convergence of the transformed
+"""Claims 3 (Theorem 5.3) and 4 (Corollary D.4): convergence of the transformed
 distribution F(mu) = (Gamma_mu)_# mu for sub-Gaussian tokens.
 
-Claim 3 — Theorem 4.4: for centered sub-Gaussian tokens with ARC Psi,
+Claim 3 — Theorem 5.3: for centered sub-Gaussian tokens with horizon H,
     || E_{mu_n}[f(Gamma_{mu_n}(X))] - E_mu[f(Gamma_mu(X))] ||
-    <= P(sqrt(ln n), L0) * O(n^{-1/(2(1+32*Psi))})
-for any Lipschitz f. The rate exponent beta = 1/(2(1+32*Psi)) < 1/2 is
-sub-parametric and depends polynomially (not exponentially) on Psi.
+    <= P(sqrt(ln n), L0) * O(n^{-1/(2(1+32*H^2))})
+for any Lipschitz f. The rate exponent beta = 1/(2(1+32*H^2)) < 1/2 is
+sub-parametric and depends polynomially (not exponentially) on H.
 
-Claim 4 — Corollary 4.5: the mean (f = id) converges at the same rate
+Claim 4 — Corollary D.4: the mean (f = id) converges at the same rate
     || E_{mu_n}[Gamma_{mu_n}(X)] - E_mu[Gamma_mu(X)] ||
-    = P(sqrt(ln n)) * O(n^{-1/(2(1+c*Psi))})
-with only polynomial dependence on the attention-reach coupling Psi.
+    = P(sqrt(ln n)) * O(n^{-1/(2(1+32*H^2))})
+with only polynomial dependence on the attention horizon H.
 
-Definitions (Definition 4.2):
-  Spectral reach:  ||Sigma||_2 = lambda_max(Sigma)
-  Attention horizon: H = ||Sigma^{1/2} A||_2
-  ARC:             Psi = ||Sigma||_2 * H^2
+Definitions (Definition 5.1):
+  Attention horizon: H = ||Sigma^{1/2} A Sigma^{1/2}||_2
 
 Experimental protocol (Section 6): sample n Gaussian tokens, compute the
 attention outputs Gamma_{mu_n}(x_i) for each query, form the empirical mean
@@ -84,22 +82,22 @@ def population_mean_cov(Sigma, A):
 
 
 def compute_arc(Sigma, A):
-    """Spectral reach, attention horizon H, and ARC Psi (Definition 4.2)."""
+    """Return ||Sigma||, paper horizon H, and its squared value."""
     spectral_reach = norm(Sigma, 2)
-    Sigma_half = np.linalg.cholesky(Sigma)
-    H = norm(Sigma_half @ A, 2)
-    Psi = spectral_reach * H ** 2
-    return float(spectral_reach), float(H), float(Psi)
+    factor = np.linalg.cholesky(Sigma + 1e-10 * np.eye(Sigma.shape[0]))
+    H = norm(factor.T @ A @ factor, 2)
+    horizon_squared = H ** 2
+    return float(spectral_reach), float(H), float(horizon_squared)
 
 
-def beta_theory_gaussian(Psi):
-    """Sharp Gaussian rate exponent (Proposition 4.6): 1/(2(1+Psi))."""
-    return 1.0 / (2.0 * (1.0 + Psi))
+def beta_theory_gaussian(horizon_squared):
+    """Sharp Gaussian rate exponent (Proposition D.5): 1/(2(1+H^2))."""
+    return 1.0 / (2.0 * (1.0 + horizon_squared))
 
 
-def beta_theory_subgaussian(Psi):
-    """Sub-Gaussian upper-bound exponent (Theorem 4.4): 1/(2(1+32 Psi))."""
-    return 1.0 / (2.0 * (1.0 + 32.0 * Psi))
+def beta_theory_subgaussian(horizon_squared):
+    """Sub-Gaussian exponent (Theorem 5.3): 1/(2(1+32 H^2))."""
+    return 1.0 / (2.0 * (1.0 + 32.0 * horizon_squared))
 
 
 # ---------------------------------------------------------------------------
@@ -109,16 +107,16 @@ def beta_theory_subgaussian(Psi):
 def measure_convergence(d, sigma, a_scale, ns, reps, seed, A_base=None):
     """For one (d, sigma, horizon) setting, measure mean/cov errors vs n.
 
-    Returns a list of per-n dicts plus the ARC parameters.
+    Returns a list of per-n dicts plus the horizon parameters.
     """
     rng = np.random.default_rng(seed)
     Sigma = sigma ** 2 * np.eye(d)
     if A_base is None:
         A_base = np.eye(d)
-    # Normalise A_base then scale so that ||Sigma^{1/2} A||_2 = a_scale
-    Sr, H0, Psi0 = compute_arc(Sigma, A_base)
+    # Normalise A_base then scale so that the paper horizon equals a_scale.
+    Sr, H0, _ = compute_arc(Sigma, A_base)
     A = A_base * (a_scale / H0) if H0 > 0 else A_base
-    sr, H, Psi = compute_arc(Sigma, A)
+    sr, H, horizon_squared = compute_arc(Sigma, A)
     m_pop, C_pop = population_mean_cov(Sigma, A)
     rows = []
     for n in ns:
@@ -135,7 +133,7 @@ def measure_convergence(d, sigma, a_scale, ns, reps, seed, A_base=None):
             "cov_err": float(np.mean(cov_errs)),
             "cov_err_std": float(np.std(cov_errs, ddof=1)),
         })
-    return rows, (sr, H, Psi)
+    return rows, (sr, H, horizon_squared)
 
 
 def fit_beta(ns, errs):
@@ -160,26 +158,28 @@ def run_claim34(output, dimensions=(5, 10, 20),
     for d in dimensions:
         for h2 in horizons:
             h_target = math.sqrt(h2)  # horizons are H^2 values; a_scale = H
-            rows, (sr, H, Psi) = measure_convergence(
+            rows, (sr, H, horizon_squared) = measure_convergence(
                 d, sigma, h_target, ns, reps, seed + d * 100 + int(h2 * 1000))
             ns_arr = [r["n"] for r in rows]
             b_mean = fit_beta(ns_arr, [r["mean_err"] for r in rows])
             b_cov = fit_beta(ns_arr, [r["cov_err"] for r in rows])
-            bg = beta_theory_gaussian(Psi)
-            bs = beta_theory_subgaussian(Psi)
+            bg = beta_theory_gaussian(horizon_squared)
+            bs = beta_theory_subgaussian(horizon_squared)
             for r in rows:
-                r.update({"d": d, "horizon_H2": h2, "Psi": Psi,
+                r.update({"d": d, "horizon_H2": h2,
+                          "horizon_squared": horizon_squared,
                           "spectral_reach": sr, "H": H})
                 detail_rows.append(r)
             summary_cases.append({
-                "d": d, "horizon_H2": h2, "Psi": round(Psi, 6),
+                "d": d, "horizon_H2": h2,
+                "horizon_squared": round(horizon_squared, 6),
                 "spectral_reach": round(sr, 6), "H": round(H, 6),
                 "beta_mean": round(b_mean, 4),
                 "beta_cov": round(b_cov, 4),
                 "beta_theory_gaussian": round(bg, 4),
                 "beta_theory_subgaussian": round(bs, 6),
             })
-            print(f"d={d:2d} H2={h2:5.2f} Psi={Psi:7.4f} "
+            print(f"d={d:2d} H2={h2:5.2f} H2_calc={horizon_squared:7.4f} "
                   f"b_mean={b_mean:+.3f} b_cov={b_cov:+.3f} "
                   f"th_gauss={bg:.4f} th_subg={bs:.5f}", flush=True)
     detail = pd.DataFrame(detail_rows)
@@ -187,36 +187,36 @@ def run_claim34(output, dimensions=(5, 10, 20),
     summary_cases_df = pd.DataFrame(summary_cases)
     summary_cases_df.to_csv(output / "claim34_beta_vs_horizon.csv", index=False)
 
-    # --- Aggregate across dimensions for the Psi-dependence analysis ---------
-    psi_summary = (summary_cases_df
+    # --- Aggregate across dimensions for the horizon-dependence analysis -----
+    horizon_summary = (summary_cases_df
                    .groupby("horizon_H2")
                    .agg(beta_mean_avg=("beta_mean", "mean"),
                         beta_mean_std=("beta_mean", "std"),
                         beta_cov_avg=("beta_cov", "mean"),
                         beta_cov_std=("beta_cov", "std"),
-                        Psi=("Psi", "mean"))
+                        horizon_squared=("horizon_squared", "mean"))
                    .reset_index())
 
-    # --- Polynomial vs exponential dependence on Psi (Claim 4 core test) -----
-    # Polynomial model: beta = 1/(2(1+c*Psi))  =>  1/beta = 2 + 2c*Psi  (linear)
-    # Exponential model: beta = a*exp(-b*Psi)  =>  log(beta) = log(a) - b*Psi (linear)
+    # --- Polynomial vs exponential dependence on H^2 (Claim 4 core test) ----
+    # Polynomial model: beta = 1/(2(1+c*H^2)) => 1/beta = 2 + 2c*H^2.
+    # Exponential model: beta = a*exp(-b*H^2) => log(beta) = log(a) - b*H^2.
     # Fit both in linearised space and compare R^2.
-    psi_vals = psi_summary["Psi"].values
-    beta_vals = psi_summary["beta_mean_avg"].values
+    horizon_values = horizon_summary["horizon_squared"].values
+    beta_vals = horizon_summary["beta_mean_avg"].values
     valid = beta_vals > 0
-    pv, bv = psi_vals[valid], beta_vals[valid]
+    hv, bv = horizon_values[valid], beta_vals[valid]
 
     inv_b = 1.0 / bv
-    poly_slope, poly_intercept = np.polyfit(pv, inv_b, 1)
-    inv_b_pred = poly_slope * pv + poly_intercept
+    poly_slope, poly_intercept = np.polyfit(hv, inv_b, 1)
+    inv_b_pred = poly_slope * hv + poly_intercept
     ss_res = np.sum((inv_b - inv_b_pred) ** 2)
     ss_tot = np.sum((inv_b - inv_b.mean()) ** 2)
     r2_poly = float(1.0 - ss_res / max(ss_tot, 1e-30))
     poly_c = float(poly_slope / 2.0)
 
     log_b = np.log(bv)
-    exp_slope, exp_intercept = np.polyfit(pv, log_b, 1)
-    log_b_pred = exp_slope * pv + exp_intercept
+    exp_slope, exp_intercept = np.polyfit(hv, log_b, 1)
+    log_b_pred = exp_slope * hv + exp_intercept
     ss_res_e = np.sum((log_b - log_b_pred) ** 2)
     ss_tot_e = np.sum((log_b - log_b.mean()) ** 2)
     r2_exp = float(1.0 - ss_res_e / max(ss_tot_e, 1e-30))
@@ -225,24 +225,24 @@ def run_claim34(output, dimensions=(5, 10, 20),
 
     # --- Verdict logic -------------------------------------------------------
     # Sub-parametric: beta < 1/2 only required where the theory predicts a
-    # clearly distinguishable rate (beta_theory_gaussian < 0.25, i.e. Psi > 1).
-    # For smaller Psi the CLT component (1/sqrt(n)) dominates in finite-n
+    # clearly distinguishable rate (beta_theory_gaussian < 0.25, i.e. H^2 > 1).
+    # For smaller H^2 the CLT component (1/sqrt(n)) dominates in finite-n
     # experiments, masking the sub-parametric rate (expected behaviour).
     testable = [c for c in summary_cases
-                if beta_theory_gaussian(c["Psi"]) < 0.25]
+                if beta_theory_gaussian(c["horizon_squared"]) < 0.25]
     sub_parametric = bool(testable and all(c["beta_mean"] < 0.48 for c in testable))
     # Monotone decrease of mean beta with horizon (allow small noise tolerance)
-    mono = psi_summary.sort_values("horizon_H2")
+    mono = horizon_summary.sort_values("horizon_H2")
     monotone_decrease = bool(all(
         mono.loc[i, "beta_mean_avg"] <= mono.loc[i - 1, "beta_mean_avg"] + 0.06
         for i in range(1, len(mono))))
-    # Sub-Gaussian bound respected: measured beta >= 1/(2(1+32 Psi))
+    # Sub-Gaussian bound respected: measured beta >= 1/(2(1+32 H^2)).
     bound_respected = bool(all(
         c["beta_mean"] >= c["beta_theory_subgaussian"] - 0.02
         for c in summary_cases))
-    # Parametric limit: as Psi->0, beta->1/2
-    parametric_limit = float(psi_summary.loc[
-        psi_summary["horizon_H2"] <= 0.05, "beta_mean_avg"].mean())
+    # Parametric limit: as H^2->0, beta->1/2.
+    parametric_limit = float(horizon_summary.loc[
+        horizon_summary["horizon_H2"] <= 0.05, "beta_mean_avg"].mean())
 
     claim3_pass = bool(sub_parametric and monotone_decrease and bound_respected)
     claim4_pass = bool(sub_parametric and monotone_decrease and poly_better
@@ -256,7 +256,7 @@ def run_claim34(output, dimensions=(5, 10, 20),
         "reps": reps,
         "sigma": sigma,
         "cases": summary_cases,
-        "psi_summary": psi_summary.to_dict("records"),
+        "horizon_summary": horizon_summary.to_dict("records"),
         "poly_fit_c": poly_c,
         "poly_fit_r2": r2_poly,
         "exp_fit_r2": r2_exp,

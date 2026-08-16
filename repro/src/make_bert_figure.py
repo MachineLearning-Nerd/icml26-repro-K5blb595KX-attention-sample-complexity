@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate BERT figure for Claim 5."""
+"""Generate the historical BERT figure for Claim 5."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
 outdir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("reports/token-sample-complexity/images")
 
-# Data from run 3fdc6a96 (Claim 5 BERT)
+# Legacy values from historical run 3fdc6a96; current C5 is blocked.
 layers = [0, 3, 6, 9, 11]
 data = {
     0:  {"h": [0.5, 1.0, 2.0], "beta": [0.471, 0.433, 0.432], "psi": [0.878, 3.510, 14.042]},
@@ -30,9 +30,9 @@ psi_theory = np.logspace(-0.5, 1.7, 200)
 ax.plot(psi_theory, 1.0 / (2.0 * (1.0 + psi_theory)), "k--", lw=2,
         label=r"Theory $\frac{1}{2(1+\Psi)}$")
 ax.set_xscale("log")
-ax.set_xlabel(r"$\Psi$ (Attention-Reach Coupling)", fontsize=12)
+ax.set_xlabel(r"Legacy $\Psi$ (historical horizon proxy)", fontsize=12)
 ax.set_ylabel(r"Convergence exponent $\hat{\beta}$", fontsize=12)
-ax.set_title("BERT on Wikipedia: sub-parametric convergence (β < 1/2)", fontsize=13)
+ax.set_title("Historical BERT check (legacy horizon; rerun required)", fontsize=13)
 ax.legend(fontsize=9, ncol=2, loc="upper right")
 ax.set_ylim(0.3, 0.55)
 ax.set_xlim(0.3, 50)

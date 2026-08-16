@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If this reproduction or evidence inventory is useful, please cite the paper and the repository."
+type: software
+title: "ICML 2026 reproduction — Token Sample Complexity of Attention"
+abstract: "Independent reproduction companion and evidence inventory for Token Sample Complexity of Attention."
+repository-code: "https://github.com/MachineLearning-Nerd/icml26-token-sample-complexity"
+url: "https://github.com/MachineLearning-Nerd/icml26-token-sample-complexity"
+authors:
+  - family-names: "MachineLearning-Nerd"
+preferred-citation:
+  type: article
+  title: "Token Sample Complexity of Attention"
+  authors:
+    - given-names: "Léa"
+      family-names: "Bohbot"
+    - given-names: "Cyril"
+      family-names: "Letrouit"
+    - given-names: "Gabriel"
+      family-names: "Peyré"
+    - given-names: "François-Xavier"
+      family-names: "Vialard"
+  year: 2026
+  doi: "10.48550/arXiv.2512.10656"
+  url: "https://arxiv.org/abs/2512.10656"

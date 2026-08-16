@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Token Sample Complexity of Attention (K5blb595KX) — theorem-instance CPU repro.
+"""Historical 1-D proxy for Token Sample Complexity of Attention.
+
+This module is retained to explain the rejected baseline.  The default
+non-toy path is ``reproduce_full.py``.
 
 Verifies the two finite-sample convergence-rate claims numerically on synthetic
 compactly-supported tokens (1-D instance of the theorem):
@@ -7,10 +10,10 @@ compactly-supported tokens (1-D instance of the theorem):
   attention map  A_n(x) = sum_i softmax(beta*x*y_i)*y_i / sum_i softmax(beta*x*y_i)
                 A(x)   = population limit  (large-Monte-Carlo proxy)
 
-C1 (Theorem 3.4): sup_{x in B_R}|A_n-A| = O(C(R)/sqrt(n)), C(R) grows with R.
+C1 (Theorem 4.2 in arXiv v3): sup_{x in B_R}|A_n-A| = O(C(R)/sqrt(n)).
    => log-log slope of sup-error vs n  ~ -1/2  (stable across R), and the
    sup-error at fixed n INCREASES with R (the C(R) growth).
-C2 (Sec. 5, hardmax): as softmax parameter beta -> inf, rate degrades to
+C2 (Proposition 5.5, hardmax): as softmax parameter beta -> inf, rate degrades to
    logarithmic => the fitted slope (vs n) moves toward 0.
 """
 import argparse, json, time

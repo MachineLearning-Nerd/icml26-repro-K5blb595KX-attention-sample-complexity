@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "title": "Repro - Token Sample Complexity of Attention",
+  "title": "Historical campaign \u2014 Token Sample Complexity of Attention",
   "emoji": "\ud83c\udfaf",
   "space_id": "DineshAI/K5blb595KX",
   "paper": {
@@ -14,7 +14,7 @@
   "updated_at": "2026-07-25T10:00:00+00:00",
   "root": {
     "slug": "index",
-    "title": "Repro - Token Sample Complexity of Attention",
+    "title": "Historical campaign \u2014 Token Sample Complexity of Attention",
     "file": "pages/index.md",
     "children": [
       {
@@ -37,13 +37,13 @@
       },
       {
         "slug": "claim-3-theorem-44-sub-parametric",
-        "title": "Claim 3 \u2014 Theorem 4.4: sub-parametric",
+        "title": "Claim 3 \u2014 Theorem 5.3: sub-parametric",
         "file": "pages/claim-3-theorem-44-sub-parametric/page.md",
         "children": []
       },
       {
         "slug": "claim-4-corollary-45-mean-poly-psi",
-        "title": "Claim 4 \u2014 Cor 4.5: mean, poly \u03a8",
+        "title": "Claim 4 \u2014 Cor D.4: mean, polynomial horizon",
         "file": "pages/claim-4-corollary-45-mean-poly-psi/page.md",
         "children": []
       },

@@ -5,21 +5,22 @@
 {"type": "markdown", "id": "cell_conclusion_0000", "created_at": "2026-07-25T10:00:00+00:00", "title": "Executive summary", "pinned": true, "pinned_at": "2026-07-25T10:00:00+00:00"}
 -->
 
-**All five claims verified** on CPU-only hardware.
+This historical campaign produced measurements for all five claim paths on
+CPU-only hardware. The current repository does not promote every measurement to
+verified evidence.
 
-The paper's central insight — that attention convergence is **sub-parametric**
-(β < 1/2) and governed by the **Attention-Reach Coupling** Ψ — is confirmed
-both on synthetic Gaussian data (Claims 3-4) and on real BERT/Wikipedia
-embeddings (Claim 5). The dependence on Ψ is polynomial, not exponential,
-exactly as Theorem 4.4 / Corollary 4.5 predict.
+The historical measurements suggest sub-parametric convergence on the synthetic
+and BERT paths, but they are not all sealed evidence. The current repository
+therefore preserves the measurements while keeping C3/C4 report-only and C5
+blocked until its raw outputs and corrected provenance are regenerated.
 
-| Claim | Verdict | Confidence |
+| Claim | Current repository status | Confidence |
 |---|---|---|
-| 1 (Thm 3.4) | VERIFIED | HIGH |
-| 2 (Prop 5.1) | VERIFIED | HIGH |
-| 3 (Thm 4.4) | VERIFIED | HIGH |
-| 4 (Cor 4.5) | VERIFIED | HIGH |
-| 5 (Sec 6) | VERIFIED | MEDIUM |
+| 1 (Thm 4.2) | VERIFIED — persisted | HIGH |
+| 2 (Prop 5.5) | VERIFIED — persisted | HIGH |
+| 3 (Thm 5.3) | REPORTED — unsealed | MEDIUM |
+| 4 (Cor D.4) | REPORTED — unsealed | MEDIUM |
+| 5 (Sec 6.2 / App D.8.6) | BLOCKED — rerun required | LOW |
 
 
 ---

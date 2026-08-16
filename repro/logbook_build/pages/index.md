@@ -1,3 +1,3 @@
-# Repro - Token Sample Complexity of Attention
+# Historical campaign logbook — Token Sample Complexity of Attention
 
-Full reproduction of all 5 claims. See the Overview page for verdicts.
+See the repository CLAIM_EVIDENCE.md for the current persisted/report-only/blocked boundary.

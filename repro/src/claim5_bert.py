@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Claim 5 (Section 6): BERT on Wikipedia — sub-parametric convergence beta < 1/2.
+"""Claim 5 (Section 6.2 and Appendix D.8.6): real-token convergence.
 
-The paper embeds Wikipedia text with BERT-base-uncased and measures the
-convergence rate of the transformed-distribution mean/covariance as the
-number of tokens n grows.  Despite compactly supported embeddings, the
-observed rate n^{-beta} has beta < 1/2 (sub-parametric), confirming the
-Theorem 4.4 / Corollary 4.5 predictions on real data.
+The paper's primary real-data experiment uses BigBird and repeats the analysis
+with BERT-base-uncased. This script is a smaller BERT/WikiText rerun path; the
+historical result in this repository is blocked until it is regenerated with
+the current horizon convention and complete provenance.
 
-Protocol (Section 6):
+Protocol (Section 6.2 / Appendix D.8.6):
   1. Tokenise Wikipedia text, embed with BERT  -> token pool E (N_max x d).
   2. Extract attention matrix A for each BERT layer/head.
   3. Rescale A to vary the attention horizon.
@@ -53,11 +52,12 @@ def transformed_mean(X, A):
 
 
 def compute_arc(Sigma, A):
+    """Return ||Sigma||, paper horizon H, and its squared value."""
     spectral_reach = norm(Sigma, 2)
-    Sigma_half = np.linalg.cholesky(Sigma + 1e-10 * np.eye(Sigma.shape[0]))
-    H = norm(Sigma_half @ A, 2)
-    Psi = spectral_reach * H ** 2
-    return float(spectral_reach), float(H), float(Psi)
+    factor = np.linalg.cholesky(Sigma + 1e-10 * np.eye(Sigma.shape[0]))
+    H = norm(factor.T @ A @ factor, 2)
+    horizon_squared = H ** 2
+    return float(spectral_reach), float(H), float(horizon_squared)
 
 
 def fit_beta(ns, errs):
@@ -221,16 +221,16 @@ def run_claim5(output, n_max=50000, n_ref=10000,
 
     for layer_idx in layers:
         A_native = extract_attention_matrix(model, layer_idx, head, d_head)
-        _, H_native, Psi_native = compute_arc(Sigma, A_native)
+        _, H_native, horizon_squared_native = compute_arc(Sigma, A_native)
         print(f"\nLayer {layer_idx}, head {head}: "
-              f"H_native={H_native:.4f}, Psi_native={Psi_native:.4f}", flush=True)
+              f"H_native={H_native:.4f}, H2_native={horizon_squared_native:.4f}", flush=True)
 
         for h_scale in horizons:
             # Rescale A to target horizon H = h_scale * H_native
             scale = h_scale if H_native > 0 else 1.0
             A = A_native * scale
-            sr, H, Psi = compute_arc(Sigma, A)
-            beta_theory = 1.0 / (2.0 * (1.0 + Psi))
+            sr, H, horizon_squared = compute_arc(Sigma, A)
+            beta_theory = 1.0 / (2.0 * (1.0 + horizon_squared))
 
             rows = measure_bert_convergence(
                 emb, A, ns, reps, n_ref,
@@ -240,20 +240,22 @@ def run_claim5(output, n_max=50000, n_ref=10000,
 
             for r in rows:
                 r.update({"layer": layer_idx, "head": head,
-                          "horizon_scale": h_scale, "H": H, "Psi": Psi,
+                          "horizon_scale": h_scale, "H": H,
+                          "horizon_squared": horizon_squared,
                           "spectral_reach": sr,
                           "beta_theory_gaussian": beta_theory})
                 detail_rows.append(r)
             summary_cases.append({
                 "layer": layer_idx, "head": head,
                 "horizon_scale": float(h_scale),
-                "H": round(H, 4), "Psi": round(Psi, 4),
+                "H": round(H, 4),
+                "horizon_squared": round(horizon_squared, 4),
                 "spectral_reach": round(sr, 4),
                 "beta_mean": round(b_mean, 4),
                 "beta_theory_gaussian": round(beta_theory, 4),
                 "sub_parametric": bool(b_mean < 0.48),
             })
-            print(f"  h_scale={h_scale:.1f} Psi={Psi:.3f} "
+            print(f"  h_scale={h_scale:.1f} H2={horizon_squared:.3f} "
                   f"beta_mean={b_mean:.3f} theory={beta_theory:.4f} "
                   f"sub-param={b_mean < 0.48}", flush=True)
 
